@@ -53,19 +53,13 @@ jobs:
         with:
           determinate: false
       - name: Check Nix formatting
-        run: nix fmt -- --check flake.nix nix/*.nix
+        run: make nix-fmt-check
       - name: Evaluate every supported platform without building during evaluation
-        run: nix flake check --all-systems --no-build --no-update-lock-file --option allow-import-from-derivation false
+        run: make nix-eval
       - name: Smoke-test the development shell
-        run: |
-          nix develop --command bash -eu <<'SHELL'
-          cargo --version
-          rustc --version
-          cargo nextest --version
-          test -d "$RUST_SRC_PATH"
-          SHELL
+        run: make nix-shell-check
       - name: Build and test the native packages
-        run: nix flake check --print-build-logs --no-update-lock-file
+        run: make nix-check
 
   all-checks-passed:
     name: All checks passed
